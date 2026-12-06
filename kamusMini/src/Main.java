@@ -9,39 +9,50 @@ public class Main {
     }
 
     private static void tampilkanAplikasi() {
-        HashMap<String, String> kamus = new HashMap<>();
-        kamus.put("apple", "apel");
-        kamus.put("book", "buku");
-        kamus.put("cat", "kucing");
-        kamus.put("house", "rumah");
-        kamus.put("water", "air");
+        HashMap<String, String> kamus = KamusData.buatKamus();
 
         JFrame frame = new JFrame("Kamus Mini Inggris-Indonesia");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new BorderLayout(10, 10));
 
         JTextField input = new JTextField(18);
         JButton tombolCari = new JButton("Cari");
-        JLabel hasil = new JLabel("Masukkan kata bahasa Inggris", SwingConstants.CENTER);
+        JLabel hasil = new JLabel(
+                "Masukkan kata bahasa Inggris",
+                SwingConstants.CENTER
+        );
 
-        JPanel panelInput = new JPanel();
+        JPanel panelInput = new JPanel(new FlowLayout());
         panelInput.add(new JLabel("Kata Inggris:"));
         panelInput.add(input);
         panelInput.add(tombolCari);
 
         Runnable cariKata = () -> {
-            String kata = input.getText().trim().toLowerCase(Locale.ROOT);
-            String arti = kamus.get(kata);
+            String kata = input.getText()
+                    .trim()
+                    .toLowerCase(Locale.ROOT);
 
-            if (arti == null) {
+            if (kata.isEmpty()) {
                 JOptionPane.showMessageDialog(
                         frame,
-                        "Kata tidak ada di kamus",
+                        "Masukkan kata bahasa Inggris terlebih dahulu",
+                        "Peringatan",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            try {
+                String arti = ambilArti(kamus, kata);
+                hasil.setText("Arti: " + arti);
+            } catch (KataTidakDitemukanException e) {
+                JOptionPane.showMessageDialog(
+                        frame,
+                        e.getMessage(),
                         "Peringatan",
                         JOptionPane.WARNING_MESSAGE
                 );
                 hasil.setText("Kata tidak ditemukan");
-            } else {
-                hasil.setText("Arti: " + arti);
             }
         };
 
@@ -50,8 +61,29 @@ public class Main {
 
         frame.add(panelInput, BorderLayout.NORTH);
         frame.add(hasil, BorderLayout.CENTER);
-        frame.setSize(420, 150);
+        frame.setSize(450, 160);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+    }
+
+    private static String ambilArti(
+            HashMap<String, String> kamus,
+            String kata
+    ) throws KataTidakDitemukanException {
+        String arti = kamus.get(kata);
+
+        if (arti == null) {
+            throw new KataTidakDitemukanException(
+                    "Kata tidak ada di kamus"
+            );
+        }
+
+        return arti;
+    }
+
+    private static class KataTidakDitemukanException extends Exception {
+        public KataTidakDitemukanException(String pesan) {
+            super(pesan);
+        }
     }
 }
